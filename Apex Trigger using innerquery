@@ -1,0 +1,33 @@
+public class AccountTriggerClass2 {
+    
+    public static void Distributepricetocontact2(List<Account>accId){
+        
+        Set<Id>accset=new set<Id>();
+        for(Account a:accId)
+            accset.add(a.ID);
+        
+        List<Account>aa=[select Id,NumberOfEmployees,(select Id,Name,Price__c,AccountId from contacts) from Account where Id IN : accset ];
+        Map<Id,Integer>mapwithaccandcont=new Map<Id,Integer>();
+        for(Account acc : aa){
+            Id te=acc.Id;
+            Integer size=0;
+            for(contact c : acc.contacts){
+                size=acc.contacts.size();
+            }
+            mapwithaccandcont.put(te,size);           
+        }
+        List<Contact>toudpate=new List<Contact>();
+        List<Contact>cons=[select Id,name,Price__c,Account.NumberOfEmployees,AccountId from contact where AccountId IN :mapwithaccandcont.keySet()];
+        for(contact con : cons){
+            con.Price__c=con.Account.NumberOfEmployees/mapwithaccandcont.get(con.AccountId);  
+            toudpate.add(con);
+        }
+        
+        if(!toudpate.isEmpty()){
+            update toudpate;
+        }
+        
+        
+    }
+    
+}
