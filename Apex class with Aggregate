@@ -1,0 +1,51 @@
+public class AccountTriggerclass {
+    
+    public static void Distributepricetocontact(List<Account>acciddd){
+        
+        //get all unique accounts
+        set<Id>accid=new set<Id>();
+        for(Account accs:acciddd){
+            accid.add(accs.id);            
+        }
+        
+        //store accountId and no of contacts for that account
+        
+        Map<Id,Integer>accIdandcntcontact=new Map<Id,Integer>();
+        
+        List<AggregateResult>acc=[select AccountId,count(Id) countofcont from contact where AccountId IN : accid group by AccountId ];
+        
+        List<Contact>con=[select Id,Price__c,AccountId from Contact where AccountId IN : accid];
+        
+        for(AggregateResult acnts : acc)
+        {
+            
+            Id accIds = (Id)acnts.get('AccountId');
+            Integer countOfContacts = (Integer)acnts.get('countofcont');
+            accIdandcntcontact.put(accIds, countOfContacts);
+            
+        }
+        //store accountId and the distributed price for each contact.
+        Map<Id,Integer>mapofIdandprice=new Map<Id,Integer>();
+        
+        //assign account id and price traverssing through all unique accounts 
+        
+        List<Account>accIDS=[select Id,Name,NumberOfEmployees from Account where Id In : accid];    
+        for(Account acnt : accIDS)
+        {
+            Integer profit =acnt.NumberOfEmployees/(accIdandcntcontact.get(acnt.Id));
+            mapofIdandprice.put(acnt.Id,profit);
+        }
+        //allocate the price to each contact
+        List<contact>contoupdate=new List<contact>();
+        for(contact cons : con)
+        {
+            
+            cons.Price__c=mapofIdandprice.get(cons.AccountID);
+            contoupdate.add(cons);
+            
+        }
+        update contoupdate;
+        
+    }
+    
+}
